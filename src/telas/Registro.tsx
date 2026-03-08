@@ -1,21 +1,21 @@
-import { useState, useCallback, useRef } from "react";
+import { useRef, useState } from "react";
 import {
   View,
-  StyleSheet,
-  Image,
-  ImageBackground,
-  TouchableOpacity,
   Text,
   TextInput,
+  TouchableOpacity,
+  StyleSheet,
   Keyboard,
   TouchableWithoutFeedback,
+  Image,
+  ImageBackground,
 } from "react-native";
-import { useFocusEffect } from "@react-navigation/native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { useTema } from "../componentes/Tema";
 
 export default function Registro({ navigation }: any) {
   const tema = useTema();
+
+  const [etapa, setEtapa] = useState(1);
 
   const [usuario, setUsuario] = useState("");
   const [email, setEmail] = useState("");
@@ -23,24 +23,19 @@ export default function Registro({ navigation }: any) {
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
 
-  const usuarioRef = useRef<TextInput>(null);
-  const emailRef = useRef<TextInput>(null);
   const confirmarEmailRef = useRef<TextInput>(null);
-  const senhaRef = useRef<TextInput>(null);
   const confirmarSenhaRef = useRef<TextInput>(null);
-  const scrollRef = useRef<any>(null);
 
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        setUsuario("");
-        setEmail("");
-        setConfirmarEmail("");
-        setSenha("");
-        setConfirmarSenha("");
-      };
-    }, [])
-  );
+  const estiloInput = [
+    styles.input,
+    { backgroundColor: tema.cores.input, color: tema.cores.textoInput },
+  ];
+
+  const avancar = () =>
+    etapa < 3 ? setEtapa(etapa + 1) : navigation.navigate("Login");
+
+  const voltar = () =>
+    etapa > 1 ? setEtapa(etapa - 1) : navigation.goBack();
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
@@ -53,149 +48,145 @@ export default function Registro({ navigation }: any) {
         >
           <View style={styles.container}>
             <View style={[styles.card, { backgroundColor: tema.cores.card }]}>
-              <View style={styles.header}>
-                <Image
-                  source={require("../imagens/logo.png")}
-                  style={styles.logo}
-                />
-
+              <View>
+                <View style={styles.header}>
+                  <Image
+                    source={require("../imagens/logo.png")}
+                    style={styles.logo}
+                  />
                 <Text style={[styles.titulo, { color: tema.cores.texto }]}>
                   SAÚDE <Text style={styles.mais}>+</Text>
                 </Text>
+                </View>
+
+                <View style={styles.progressoContainer}>
+                  {[1, 2, 3].map((i) => (
+                    <View
+                      key={i}
+                      style={[
+                        styles.progressoItem,
+                        {
+                          backgroundColor:
+                            i <= etapa ? tema.cores.botao : tema.cores.input,
+                        },
+                      ]}
+                    />
+                  ))}
+                </View>
+
+                <Text
+                  style={[styles.passoTexto, { color: tema.cores.placeholder }]}
+                >
+                  Etapa {etapa} de 3
+                </Text>
+
+                <View style={styles.formArea}>
+                  {etapa === 1 && (
+                    <>
+                      <Text style={[styles.etapaTitulo, { color: tema.cores.texto }]}>
+                        Crie seu usuário
+                      </Text>
+
+                      <TextInput
+                        style={estiloInput}
+                        placeholder="Nome de usuário"
+                        placeholderTextColor={tema.cores.placeholder}
+                        value={usuario}
+                        onChangeText={setUsuario}
+                        returnKeyType="next"
+                        onSubmitEditing={avancar}
+                      />
+                    </>
+                  )}
+
+                  {etapa === 2 && (
+                    <>
+                      <Text style={[styles.etapaTitulo, { color: tema.cores.texto }]}>
+                        Seu email
+                      </Text>
+
+                      <TextInput
+                        style={estiloInput}
+                        placeholder="Email"
+                        placeholderTextColor={tema.cores.placeholder}
+                        value={email}
+                        onChangeText={setEmail}
+                        keyboardType="email-address"
+                        returnKeyType="next"
+                        onSubmitEditing={() => confirmarEmailRef.current?.focus()}
+                      />
+
+                      <TextInput
+                        ref={confirmarEmailRef}
+                        style={estiloInput}
+                        placeholder="Confirmar email"
+                        placeholderTextColor={tema.cores.placeholder}
+                        value={confirmarEmail}
+                        onChangeText={setConfirmarEmail}
+                        keyboardType="email-address"
+                        returnKeyType="done"
+                        onSubmitEditing={avancar}
+                      />
+                    </>
+                  )}
+
+                  {etapa === 3 && (
+                    <>
+                      <Text style={[styles.etapaTitulo, { color: tema.cores.texto }]}>
+                        Crie sua senha
+                      </Text>
+
+                      <TextInput
+                        style={estiloInput}
+                        placeholder="Senha"
+                        placeholderTextColor={tema.cores.placeholder}
+                        value={senha}
+                        onChangeText={setSenha}
+                        secureTextEntry
+                        returnKeyType="next"
+                        onSubmitEditing={() => confirmarSenhaRef.current?.focus()}
+                      />
+
+                      <TextInput
+                        ref={confirmarSenhaRef}
+                        style={estiloInput}
+                        placeholder="Confirmar senha"
+                        placeholderTextColor={tema.cores.placeholder}
+                        value={confirmarSenha}
+                        onChangeText={setConfirmarSenha}
+                        secureTextEntry
+                        returnKeyType="done"
+                        onSubmitEditing={avancar}
+                      />
+                    </>
+                  )}
+                </View>
               </View>
 
-<KeyboardAwareScrollView
-  style={styles.formArea}
-  contentContainerStyle={styles.formContent}
-  showsVerticalScrollIndicator={false}
-  keyboardShouldPersistTaps="handled"
-  enableOnAndroid={true}
-  extraScrollHeight={10}
-  extraHeight={80}
-  enableAutomaticScroll={true}
-  resetScrollToCoords={{ x: 0, y: 0 }}
-  keyboardOpeningTime={0}
->
-                <TextInput
-                  ref={usuarioRef}
+              <View style={styles.botoesLinha}>
+                <TouchableOpacity
                   style={[
-                    styles.input,
-                    {
-                      backgroundColor: tema.cores.input,
-                      color: tema.cores.textoInput,
-                    },
+                    styles.botaoSecundario,
+                    { borderColor: tema.cores.botao },
                   ]}
-                  placeholder="Usuário"
-                  placeholderTextColor={tema.cores.placeholder}
-                  value={usuario}
-                  onChangeText={setUsuario}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  autoComplete="off"
-                  textContentType="oneTimeCode"
-                  importantForAutofill="no"
-                  returnKeyType="next"
-                  blurOnSubmit={false}
-                  onSubmitEditing={() => emailRef.current?.focus()}
-                />
-
-                <TextInput
-                  ref={emailRef}
-                  style={[
-                    styles.input,
-                    {
-                      backgroundColor: tema.cores.input,
-                      color: tema.cores.textoInput,
-                    },
-                  ]}
-                  placeholder="Email"
-                  placeholderTextColor={tema.cores.placeholder}
-                  value={email}
-                  onChangeText={setEmail}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  autoComplete="off"
-                  textContentType="oneTimeCode"
-                  importantForAutofill="no"
-                  returnKeyType="next"
-                  blurOnSubmit={false}
-                  onSubmitEditing={() => confirmarEmailRef.current?.focus()}
-                />
-
-                <TextInput
-                  ref={confirmarEmailRef}
-                  style={[
-                    styles.input,
-                    {
-                      backgroundColor: tema.cores.input,
-                      color: tema.cores.textoInput,
-                    },
-                  ]}
-                  placeholder="Confirmar email"
-                  placeholderTextColor={tema.cores.placeholder}
-                  value={confirmarEmail}
-                  onChangeText={setConfirmarEmail}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  autoComplete="off"
-                  textContentType="oneTimeCode"
-                  importantForAutofill="no"
-                  returnKeyType="next"
-                  blurOnSubmit={false}
-                  onSubmitEditing={() => senhaRef.current?.focus()}
-                />
-
-                <TextInput
-                  ref={senhaRef}
-                  style={[
-                    styles.input,
-                    {
-                      backgroundColor: tema.cores.input,
-                      color: tema.cores.textoInput,
-                    },
-                  ]}
-                  placeholder="Senha"
-                  placeholderTextColor={tema.cores.placeholder}
-                  value={senha}
-                  onChangeText={setSenha}
-                  secureTextEntry
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  autoComplete="off"
-                  textContentType="oneTimeCode"
-                  importantForAutofill="no"
-                  returnKeyType="next"
-                  blurOnSubmit={false}
-                  onSubmitEditing={() => confirmarSenhaRef.current?.focus()}
-                />
-
-                <TextInput
-                  ref={confirmarSenhaRef}
-                  style={[
-                    styles.input,
-                    {
-                      backgroundColor: tema.cores.input,
-                      color: tema.cores.textoInput,
-                    },
-                  ]}
-                  placeholder="Confirmar senha"
-                  placeholderTextColor={tema.cores.placeholder}
-                  value={confirmarSenha}
-                  onChangeText={setConfirmarSenha}
-                  secureTextEntry
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  autoComplete="off"
-                  textContentType="oneTimeCode"
-                  importantForAutofill="no"
-                  returnKeyType="done"
-                  onSubmitEditing={Keyboard.dismiss}
-                />
+                  onPress={voltar}
+                >
+                  <Text
+                    style={[
+                      styles.textoBotaoSecundario,
+                      { color: tema.cores.botao },
+                    ]}
+                  >
+                    {etapa === 1 ? "Voltar" : "Anterior"}
+                  </Text>
+                </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={[styles.botao, { backgroundColor: tema.cores.botao }]}
+                  style={[
+                    styles.botaoPrincipal,
+                    { backgroundColor: tema.cores.botao },
+                  ]}
+                  onPress={avancar}
                 >
                   <Text
                     style={[
@@ -203,23 +194,10 @@ export default function Registro({ navigation }: any) {
                       { color: tema.cores.textoBotao },
                     ]}
                   >
-                    Cadastrar
+                    {etapa === 3 ? "Finalizar" : "Continuar"}
                   </Text>
                 </TouchableOpacity>
-
-                <View style={styles.links}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      Keyboard.dismiss();
-                      navigation.goBack();
-                    }}
-                  >
-                    <Text style={[styles.link, { color: tema.cores.link }]}>
-                      Voltar para login
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </KeyboardAwareScrollView>
+              </View>
             </View>
           </View>
         </ImageBackground>
@@ -229,17 +207,9 @@ export default function Registro({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  fundoBase: {
-    flex: 1,
-  },
-
-  pattern: {
-    flex: 1,
-  },
-
-  patternImage: {
-    transform: [{ scale: 2 }],
-  },
+  fundoBase: { flex: 1 },
+  pattern: { flex: 1 },
+  patternImage: { transform: [{ scale: 2 }] },
 
   container: {
     flex: 1,
@@ -250,78 +220,70 @@ const styles = StyleSheet.create({
 
   card: {
     width: "100%",
-    maxWidth: 380,
-    height: "80%",
-    borderRadius: 26,
-    paddingTop: 24,
+    maxWidth: 390,
+    minHeight: 460,
+    borderRadius: 28,
+    padding: 24,
+    justifyContent: "space-between",
     shadowColor: "#000",
-    shadowOpacity: 0.4,
+    shadowOpacity: 0.35,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
     elevation: 10,
-    overflow: "hidden",
   },
 
   header: {
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 24,
-    marginBottom: 20,
+    marginBottom: 18,
   },
 
-  logo: {
-    width: 70,
-    height: 70,
-    marginBottom: 8,
-  },
+  logo: { width: 70, height: 70, marginRight: 10 },
 
-  titulo: {
-    fontSize: 30,
-    fontWeight: "300",
-  },
+  titulo: { fontSize: 30, fontWeight: "300" },
 
-  mais: {
-    color: "#59E4A8",
-    fontWeight: "600",
-  },
+  mais: { color: "#59E4A8", fontWeight: "600" },
 
-  formArea: {
-    flex: 1,
-  },
+  progressoContainer: { flexDirection: "row", gap: 8, marginBottom: 10 },
 
-  formContent: {
-    paddingHorizontal: 24,
-    paddingBottom: 60,
-  },
+  progressoItem: { flex: 1, height: 6, borderRadius: 999 },
+
+  passoTexto: { fontSize: 13, marginBottom: 18 },
+
+  formArea: { minHeight: 180, justifyContent: "center" },
+
+  etapaTitulo: { fontSize: 24, fontWeight: "700", marginBottom: 15 },
 
   input: {
     width: "100%",
-    height: 46,
-    borderRadius: 5,
-    paddingHorizontal: 12,
-    marginBottom: 15,
+    height: 50,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    marginBottom: 14,
+    fontSize: 15,
   },
 
-  botao: {
-    height: 48,
-    borderRadius: 5,
+  botoesLinha: { flexDirection: "row", gap: 12, marginTop: 8 },
+
+  botaoPrincipal: {
+    flex: 1,
+    height: 50,
+    borderRadius: 10,
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 5,
   },
 
-  textoBotao: {
-    fontWeight: "600",
-    fontSize: 16,
-  },
-
-  links: {
-    flexDirection: "row",
+  botaoSecundario: {
+    flex: 1,
+    height: 50,
+    borderRadius: 10,
     justifyContent: "center",
-    marginTop: 15,
+    alignItems: "center",
+    borderWidth: 1.5,
   },
 
-  link: {
-    fontSize: 14,
-  },
+  textoBotao: { fontWeight: "700", fontSize: 16 },
+
+  textoBotaoSecundario: { fontWeight: "700", fontSize: 16 },
 });
